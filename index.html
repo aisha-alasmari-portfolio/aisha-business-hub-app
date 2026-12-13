@@ -1,1 +1,1815 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aisha Business Hub — منصة عائشة لحصر العلامات التجارية</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-cream: #FAF5F0;
+    --surface: #FFFFFF;
+    --surface-soft: #F5ECE4;
+    --dusty-pink: #E8C5CE;
+    --dusty-pink-dark: #C996A5;
+    --mauve: #9A7B8C;
+    --earthy-brown: #6E5443;
+    --earthy-brown-dark: #4F3A2D;
+    --text-main: #3D2E25;
+    --text-muted: #7C6A5F;
+    --border-soft: #EADCD0;
+    --success-bg: #E7F5EC;
+    --success-text: #1E7E48;
+    --warn-bg: #FDF2E6;
+    --warn-text: #A85A12;
+    --danger-bg: #FDECEC;
+    --danger-text: #B4232C;
+    --shadow-sm: 0 4px 16px rgba(110, 84, 67, 0.06);
+    --shadow-md: 0 10px 28px rgba(110, 84, 67, 0.10);
+    --radius: 18px;
+  }
 
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Tajawal', sans-serif;
+  }
+
+  body {
+    background-color: var(--bg-cream);
+    color: var(--text-main);
+    min-height: 100vh;
+    line-height: 1.65;
+  }
+
+  /* Lock Screen */
+  #lockScreen {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(145deg, #FAF5F0 0%, #F3E5E8 55%, #EAD9CC 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 9999;
+  }
+
+  .lock-card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: 26px;
+    padding: 34px 28px;
+    box-shadow: var(--shadow-md);
+    text-align: center;
+  }
+
+  .brand-badge {
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 16px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, var(--earthy-brown), var(--mauve));
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: 800;
+    box-shadow: 0 8px 20px rgba(110, 84, 67, 0.22);
+  }
+
+  .lock-title {
+    font-size: 23px;
+    font-weight: 800;
+    color: var(--earthy-brown-dark);
+    margin-bottom: 6px;
+  }
+
+  .lock-sub {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+  }
+
+  .input-group {
+    text-align: right;
+    margin-bottom: 16px;
+  }
+
+  .input-group label {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--earthy-brown);
+    margin-bottom: 7px;
+  }
+
+  input, select, textarea {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1.5px solid var(--border-soft);
+    border-radius: 13px;
+    background: var(--bg-cream);
+    color: var(--text-main);
+    font-size: 14.5px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--mauve);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(154, 123, 140, 0.16);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border-radius: 13px;
+    border: none;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s, opacity 0.2s, background 0.2s;
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn-primary {
+    background: var(--earthy-brown);
+    color: #fff;
+  }
+
+  .btn-primary:hover {
+    background: var(--earthy-brown-dark);
+  }
+
+  .btn-mauve {
+    background: var(--mauve);
+    color: #fff;
+  }
+
+  .btn-mauve:hover {
+    opacity: 0.92;
+  }
+
+  .btn-pink {
+    background: var(--dusty-pink);
+    color: var(--earthy-brown-dark);
+  }
+
+  .btn-pink:hover {
+    background: var(--dusty-pink-dark);
+    color: #fff;
+  }
+
+  .btn-outline {
+    background: var(--surface);
+    color: var(--earthy-brown);
+    border: 1.5px solid var(--border-soft);
+  }
+
+  .btn-outline:hover {
+    background: var(--surface-soft);
+  }
+
+  .btn-danger {
+    background: var(--danger-bg);
+    color: var(--danger-text);
+  }
+
+  .btn-full {
+    width: 100%;
+  }
+
+  .error-msg {
+    color: var(--danger-text);
+    background: var(--danger-bg);
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    font-weight: 600;
+    margin-top: 12px;
+    display: none;
+  }
+
+  /* App Layout */
+  #appShell {
+    display: none;
+    min-height: 100vh;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 200;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-soft);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .menu-toggle {
+    display: none;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border-soft);
+    background: var(--bg-cream);
+    color: var(--earthy-brown);
+    font-size: 20px;
+    cursor: pointer;
+  }
+
+  .topbar-title h1 {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--earthy-brown-dark);
+  }
+
+  .topbar-title p {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .cloud-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    border: 1px solid transparent;
+  }
+
+  .cloud-pill.connected {
+    background: var(--success-bg);
+    color: var(--success-text);
+    border-color: #bfe6cd;
+  }
+
+  .cloud-pill.disconnected {
+    background: var(--warn-bg);
+    color: var(--warn-text);
+    border-color: #f3d2b0;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .workspace {
+    display: flex;
+    min-height: calc(100vh - 68px);
+  }
+
+  .sidebar {
+    width: 268px;
+    background: var(--surface);
+    border-left: 1px solid var(--border-soft);
+    padding: 20px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .nav-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: none;
+    background: transparent;
+    color: var(--text-main);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: right;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .nav-btn:hover {
+    background: var(--surface-soft);
+  }
+
+  .nav-btn.active {
+    background: linear-gradient(90deg, var(--earthy-brown), var(--mauve));
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(110, 84, 67, 0.18);
+  }
+
+  .nav-count {
+    background: rgba(255, 255, 255, 0.22);
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+  }
+
+  .nav-btn:not(.active) .nav-count {
+    background: var(--surface-soft);
+    color: var(--earthy-brown);
+  }
+
+  .sidebar-footer {
+    padding-top: 16px;
+    border-top: 1px solid var(--border-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .main-content {
+    flex: 1;
+    padding: 24px;
+    max-width: 1320px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .section-view {
+    display: none;
+    animation: fadeIn 0.25s ease;
+  }
+
+  .section-view.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+  }
+
+  .section-header h2 {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--earthy-brown-dark);
+  }
+
+  .section-header p {
+    font-size: 13.5px;
+    color: var(--text-muted);
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .kpi-card::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 6px;
+    height: 100%;
+    background: var(--mauve);
+  }
+
+  .kpi-card:nth-child(2)::after { background: var(--earthy-brown); }
+  .kpi-card:nth-child(3)::after { background: var(--dusty-pink-dark); }
+  .kpi-card:nth-child(4)::after { background: #7D9B76; }
+
+  .kpi-label {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .kpi-val {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--earthy-brown-dark);
+  }
+
+  .kpi-hint {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 20px;
+  }
+
+  .card-title {
+    font-size: 16.5px;
+    font-weight: 800;
+    color: var(--earthy-brown-dark);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .filters-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .brands-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
+    gap: 18px;
+  }
+
+  .brand-card {
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .brand-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .brand-top {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+  }
+
+  .brand-img-box {
+    width: 62px;
+    height: 62px;
+    border-radius: 16px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    font-weight: 800;
+    color: var(--earthy-brown);
+    font-size: 20px;
+  }
+
+  .brand-img-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .brand-name {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--earthy-brown-dark);
+  }
+
+  .brand-sector {
+    font-size: 13px;
+    color: var(--mauve);
+    font-weight: 700;
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .st-active { background: var(--success-bg); color: var(--success-text); }
+  .st-pending { background: var(--warn-bg); color: var(--warn-text); }
+  .st-negotiation { background: #F3E8F5; color: #733A85; }
+  .st-new { background: var(--dusty-pink); color: var(--earthy-brown-dark); }
+
+  .brand-meta {
+    background: var(--bg-cream);
+    border-radius: 14px;
+    padding: 12px;
+    font-size: 13px;
+    display: grid;
+    gap: 6px;
+  }
+
+  .brand-meta span strong {
+    color: var(--earthy-brown);
+  }
+
+  .brand-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .brand-actions .btn {
+    flex: 1;
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(61, 46, 37, 0.48);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 1000;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-box {
+    width: 100%;
+    max-width: 640px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--surface);
+    border-radius: 24px;
+    padding: 26px;
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border-soft);
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  .modal-head h3 {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--earthy-brown-dark);
+  }
+
+  .close-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    border: 1px solid var(--border-soft);
+    background: var(--bg-cream);
+    color: var(--earthy-brown);
+    font-size: 18px;
+    cursor: pointer;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px;
+  }
+
+  .form-full {
+    grid-column: 1 / -1;
+  }
+
+  .img-upload-preview {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 8px;
+    padding: 12px;
+    border-radius: 14px;
+    background: var(--bg-cream);
+    border: 1px dashed var(--mauve);
+  }
+
+  .img-upload-preview img {
+    width: 64px;
+    height: 64px;
+    border-radius: 14px;
+    object-fit: cover;
+    display: none;
+  }
+
+  .logs-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  .log-item {
+    background: var(--bg-cream);
+    border-right: 4px solid var(--mauve);
+    padding: 12px 14px;
+    border-radius: 12px;
+  }
+
+  .log-item-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+    font-weight: 700;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  th, td {
+    padding: 12px 14px;
+    text-align: right;
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  th {
+    background: var(--surface-soft);
+    color: var(--earthy-brown-dark);
+    font-weight: 800;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    left: 22px;
+    background: var(--earthy-brown-dark);
+    color: #fff;
+    padding: 12px 18px;
+    border-radius: 14px;
+    font-size: 13.5px;
+    font-weight: 700;
+    box-shadow: var(--shadow-md);
+    z-index: 2000;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.25s, transform 0.25s;
+    pointer-events: none;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (max-width: 860px) {
+    .menu-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 68px;
+      right: -280px;
+      height: calc(100vh - 68px);
+      z-index: 300;
+      transition: right 0.25s ease;
+      box-shadow: var(--shadow-md);
+    }
+
+    .sidebar.open {
+      right: 0;
+    }
+
+    .main-content {
+      padding: 16px;
+    }
+  }
+
+  @media print {
+    .topbar, .sidebar, .btn, .filters-bar, .brand-actions, #lockScreen, .toast {
+      display: none !important;
+    }
+    .main-content {
+      padding: 0;
+      max-width: 100%;
+    }
+    .section-view {
+      display: block !important;
+    }
+    .card, .brand-card, .kpi-card {
+      box-shadow: none;
+      break-inside: avoid;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Lock Screen -->
+<div id="lockScreen">
+  <div class="lock-card">
+    <div class="brand-badge">A</div>
+    <div class="lock-title">Aisha Business Hub</div>
+    <div class="lock-sub">منصة عائشة لحصر العلامات التجارية وفرص الاستقطاب في محايل</div>
+    <form id="unlockForm">
+      <div class="input-group">
+        <label for="passcodeInput">الرقم السري للدخول</label>
+        <input type="password" id="passcodeInput" placeholder="أدخلي الرقم السري..." autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">دخول إلى المنصة</button>
+      <div id="lockError" class="error-msg">الرقم السري غير صحيح، حاولي مرة أخرى.</div>
+    </form>
+  </div>
+</div>
+
+<!-- Main App Shell -->
+<div id="appShell">
+  <header class="topbar">
+    <div class="topbar-right">
+      <button class="menu-toggle" id="menuToggleBtn" aria-label="القائمة">☰</button>
+      <div class="topbar-title">
+        <h1>Aisha Business Hub</h1>
+        <p>إدارة العلامات التجارية وسجلات التواصل والتوسع — محايل عسير</p>
+      </div>
+    </div>
+    <div class="topbar-left">
+      <div id="cloudStatusBadge" class="cloud-pill disconnected">
+        <span class="dot"></span>
+        <span id="cloudStatusText">جاري الفحص...</span>
+      </div>
+      <button class="btn btn-outline" id="syncNowBtn">↻ مزامنة السحابة</button>
+      <button class="btn btn-primary" id="openAddModalBtn">+ إضافة علامة</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="sidebar" id="sidebar">
+      <nav class="nav-list">
+        <button class="nav-btn active" data-view="dashboard">
+          <span>لوحة التحكم</span>
+          <span class="nav-count" id="countDashboard">0</span>
+        </button>
+        <button class="nav-btn" data-view="directory">
+          <span>دليل العلامات التجارية</span>
+          <span class="nav-count" id="countDirectory">0</span>
+        </button>
+        <button class="nav-btn" data-view="expansion">
+          <span>انتشار الفروع والمواقع</span>
+          <span class="nav-count" id="countLocations">0</span>
+        </button>
+        <button class="nav-btn" data-view="logs">
+          <span>سجل التواصل والمتابعة</span>
+          <span class="nav-count" id="countLogs">0</span>
+        </button>
+        <button class="nav-btn" data-view="reports">
+          <span>التقارير والتصدير</span>
+          <span class="nav-count">CSV / PDF</span>
+        </button>
+        <button class="nav-btn" data-view="settings">
+          <span>إعدادات السحابة والنسخ</span>
+          <span class="nav-count">Supabase</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-pink btn-full" id="exportJsonBtn">⬇ تنزيل نسخة JSON</button>
+        <button class="btn btn-outline btn-full" id="lockAppBtn">🔒 قفل المنصة</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <!-- 1. Dashboard -->
+      <section id="view-dashboard" class="section-view active">
+        <div class="section-header">
+          <div>
+            <h2>لوحة التحكم الرئيسية</h2>
+            <p>نظرة شاملة على العلامات التجارية المرصودة ومراحل التواصل في محايل</p>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-mauve" onclick="switchView('directory')">استعراض الدليل</button>
+            <button class="btn btn-primary" onclick="openBrandModal()">+ تسجيل علامة جديدة</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">إجمالي العلامات المحصورة</div>
+            <div class="kpi-val" id="kpiTotal">0</div>
+            <div class="kpi-hint">متزامنة مع قاعدة البيانات السحابية</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">تم التواصل معها</div>
+            <div class="kpi-val" id="kpiContacted">0</div>
+            <div class="kpi-hint">علامات تم فتح قناة تواصل معها</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">قيد التفاوض / بانتظار الرد</div>
+            <div class="kpi-val" id="kpiNegotiation">0</div>
+            <div class="kpi-hint">فرص استقطاب قيد المتابعة</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">معتمدة / متعاقدة</div>
+            <div class="kpi-val" id="kpiApproved">0</div>
+            <div class="kpi-hint">علامات مكتملة أو متقدمة</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>أحدث العلامات التجارية المضافة</span>
+            <button class="btn btn-outline" onclick="switchView('directory')">عرض الكل</button>
+          </div>
+          <div id="recentBrandsList" class="brands-grid"></div>
+        </div>
+      </section>
+
+      <!-- 2. Directory -->
+      <section id="view-directory" class="section-view">
+        <div class="section-header">
+          <div>
+            <h2>دليل العلامات التجارية</h2>
+            <p>إدارة الملفات التعريفية، الشعارات والصور، وحالات التفاوض والاستقطاب</p>
+          </div>
+          <button class="btn btn-primary" onclick="openBrandModal()">+ إضافة علامة تجارية</button>
+        </div>
+
+        <div class="card">
+          <div class="filters-bar">
+            <input type="text" id="searchInput" placeholder="بحث باسم العلامة أو المسؤول أو الحي...">
+            <select id="sectorFilter">
+              <option value="all">جميع القطاعات</option>
+              <option value="القهوة والمأكولات">القهوة والمأكولات</option>
+              <option value="التجزئة والأزياء">التجزئة والأزياء</option>
+              <option value="الرياضة واللياقة">الرياضة واللياقة</option>
+              <option value="الخدمات والترفيه">الخدمات والترفيه</option>
+              <option value="التقنية والابتكار">التقنية والابتكار</option>
+            </select>
+            <select id="statusFilter">
+              <option value="all">جميع الحالات</option>
+              <option value="جديدة">جديدة</option>
+              <option value="تم التواصل">تم التواصل</option>
+              <option value="قيد التفاوض">قيد التفاوض</option>
+              <option value="بانتظار الرد">بانتظار الرد</option>
+              <option value="معتمدة">معتمدة</option>
+            </select>
+          </div>
+
+          <div id="directoryGrid" class="brands-grid"></div>
+        </div>
+      </section>
+
+      <!-- 3. Expansion -->
+      <section id="view-expansion" class="section-view">
+        <div class="section-header">
+          <div>
+            <h2>انتشار الفروع والمواقع في محايل</h2>
+            <p>توزيع العلامات التجارية المستهدفة والمواقع الجغرافية داخل المحافظة</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>المواقع والأحياء المستهدفة</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>العلامة التجارية</th>
+                  <th>القطاع</th>
+                  <th>الموقع / الحي في محايل</th>
+                  <th>عدد الفروع الحالية</th>
+                  <th>الحالة</th>
+                </tr>
+              </thead>
+              <tbody id="expansionTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Communication Logs -->
+      <section id="view-logs" class="section-view">
+        <div class="section-header">
+          <div>
+            <h2>سجل التواصل والمتابعة</h2>
+            <p>توثيق الاجتماعات والمراسلات والخطوات القادمة مع كل علامة تجارية</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>إضافة سجل تواصل جديد</span></div>
+          <form id="quickLogForm" class="form-grid">
+            <div>
+              <label>العلامة التجارية</label>
+              <select id="logBrandSelect" required></select>
+            </div>
+            <div>
+              <label>قناة التواصل</label>
+              <select id="logChannel">
+                <option value="اتصال هاتفي">اتصال هاتفي</option>
+                <option value="واتساب / بريد إلكتروني">واتساب / بريد إلكتروني</option>
+                <option value="اجتماع حضوري / مرئي">اجتماع حضوري / مرئي</option>
+                <option value="عرض رعاية / استقطاب">عرض رعاية / استقطاب</option>
+              </select>
+            </div>
+            <div class="form-full">
+              <label>ملخص التواصل والخطوة التالية</label>
+              <textarea id="logNoteText" rows="2" placeholder="اكتبي تفاصيل التواصل أو الموعد القادم..." required></textarea>
+            </div>
+            <div class="form-full">
+              <button type="submit" class="btn btn-mauve">حفظ في السجل السحابي</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>سجل التفاعلات الزمني</span></div>
+          <div id="allLogsContainer" class="logs-timeline"></div>
+        </div>
+      </section>
+
+      <!-- 5. Reports -->
+      <section id="view-reports" class="section-view">
+        <div class="section-header">
+          <div>
+            <h2>التقارير والتصدير</h2>
+            <p>تصدير البيانات بصيغة CSV أو طباعة تقرير PDF مباشر</p>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-mauve" id="exportCsvBtn">تصدير ملف CSV</button>
+            <button class="btn btn-primary" onclick="window.print()">طباعة / حفظ PDF</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>ملخص بيانات العلامات التجارية</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>اسم العلامة</th>
+                  <th>القطاع</th>
+                  <th>الموقع</th>
+                  <th>المسؤول</th>
+                  <th>الحالة</th>
+                  <th>آخر تحديث</th>
+                </tr>
+              </thead>
+              <tbody id="reportTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Settings -->
+      <section id="view-settings" class="section-view">
+        <div class="section-header">
+          <div>
+            <h2>إعدادات السحابة والنسخ الاحتياطي</h2>
+            <p>بيانات الربط السحابي المباشر مع Supabase وإدارة النسخ الاحتياطية</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>إعدادات اتصال Supabase</span></div>
+          <form id="supabaseSettingsForm" class="form-grid">
+            <div class="form-full">
+              <label>رابط المشروع (Supabase URL)</label>
+              <input type="text" id="sbUrlInput" required>
+            </div>
+            <div class="form-full">
+              <label>مفتاح الوصول العام (anon key)</label>
+              <input type="text" id="sbKeyInput" required>
+            </div>
+            <div class="form-full" style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="submit" class="btn btn-primary">حفظ واختبار الاتصال</button>
+              <button type="button" class="btn btn-outline" id="pushAllToCloudBtn">رفع جميع البيانات المحلية للسحابة</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>استعادة نسخة احتياطية JSON</span></div>
+          <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:12px;">
+            يمكنكِ استيراد ملف نسخة احتياطية بصيغة JSON ومزامنته مع السحابة.
+          </p>
+          <input type="file" id="importJsonFile" accept=".json,application/json">
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Brand Add / Edit / Details Modal -->
+<div id="brandModal" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="brandModalTitle">إضافة علامة تجارية</h3>
+      <button class="close-btn" id="closeBrandModalBtn">✕</button>
+    </div>
+
+    <form id="brandForm" class="form-grid">
+      <input type="hidden" id="editBrandId">
+      <div>
+        <label>اسم العلامة التجارية *</label>
+        <input type="text" id="brandName" required placeholder="مثال: مقهى الوادي">
+      </div>
+      <div>
+        <label>القطاع *</label>
+        <select id="brandSector" required>
+          <option value="القهوة والمأكولات">القهوة والمأكولات</option>
+          <option value="التجزئة والأزياء">التجزئة والأزياء</option>
+          <option value="الرياضة واللياقة">الرياضة واللياقة</option>
+          <option value="الخدمات والترفيه">الخدمات والترفيه</option>
+          <option value="التقنية والابتكار">التقنية والابتكار</option>
+        </select>
+      </div>
+      <div>
+        <label>الموقع / الحي في محايل</label>
+        <input type="text" id="brandLocation" placeholder="مثال: وسط محايل / طريق أبها">
+      </div>
+      <div>
+        <label>عدد الفروع الحالية</label>
+        <input type="number" id="brandBranches" min="0" value="1">
+      </div>
+      <div>
+        <label>اسم جهة الاتصال / المسؤول</label>
+        <input type="text" id="brandContact" placeholder="مثال: أ. محمد الشهري">
+      </div>
+      <div>
+        <label>رقم الجوال أو البريد</label>
+        <input type="text" id="brandPhone" placeholder="05xxxxxxxx">
+      </div>
+      <div>
+        <label>حالة الاستقطاب والتواصل</label>
+        <select id="brandStatus">
+          <option value="جديدة">جديدة</option>
+          <option value="تم التواصل">تم التواصل</option>
+          <option value="قيد التفاوض">قيد التفاوض</option>
+          <option value="بانتظار الرد">بانتظار الرد</option>
+          <option value="معتمدة">معتمدة</option>
+        </select>
+      </div>
+      <div>
+        <label>الأولوية</label>
+        <select id="brandPriority">
+          <option value="عالية">عالية</option>
+          <option value="متوسطة">متوسطة</option>
+          <option value="منخفضة">منخفضة</option>
+        </select>
+      </div>
+
+      <div class="form-full">
+        <label>شعار أو صورة العلامة التجارية</label>
+        <input type="file" id="brandImageFile" accept="image/*">
+        <div class="img-upload-preview">
+          <img id="brandImagePreview" alt="معاينة الصورة">
+          <div style="font-size:12.5px; color:var(--text-muted);">
+            اختيار صورة من جهازك يُحفظ تلقائياً ضمن بيانات العلامة ويتزامن عبر السحابة.
+          </div>
+        </div>
+      </div>
+
+      <div class="form-full">
+        <label>ملاحظات وفرص التوسع</label>
+        <textarea id="brandNotes" rows="3" placeholder="تفاصيل الفرص المقترحة أو ملاحظات الزيارة..."></textarea>
+      </div>
+
+      <div class="form-full" style="display:flex; gap:10px; justify-content:flex-end; margin-top:6px;">
+        <button type="button" class="btn btn-outline" id="cancelBrandModalBtn">إلغاء</button>
+        <button type="submit" class="btn btn-primary">حفظ ومزامنة</button>
+      </div>
+    </form>
+
+    <div id="brandLogsSection" style="display:none; margin-top:22px; padding-top:18px; border-top:1px solid var(--border-soft);">
+      <h4 style="font-size:15.5px; font-weight:800; color:var(--earthy-brown-dark); margin-bottom:10px;">سجل التواصل الخاص بالعلامة</h4>
+      <div id="modalBrandLogs" class="logs-timeline"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  const ACCESS_PASSCODE = "Noor1818";
+  const DEFAULT_SUPABASE_URL = "https://nvqouoycmdlkdaomaiix.supabase.co";
+  const DEFAULT_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im52cW91b3ljbWRsa2Rhb21haWl4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNzc0OTMsImV4cCI6MjExMjc1MzQ5M30.v0NhdZ_ER2lYq-RmZRaTgdflBm4NfnwLUO-pNCzbF7U";
+  const LOCAL_STORAGE_KEY = "aisha_business_hub_brands_v1";
+  const CONFIG_STORAGE_KEY = "aisha_business_hub_sb_config_v1";
+  const SESSION_KEY = "aisha_business_hub_unlocked_v1";
+
+  const SEED_BRANDS = [
+    {
+      id: "brand-muhayil-roastery",
+      name: "محمصة وادي محايل",
+      sector: "القهوة والمأكولات",
+      location: "طريق الملك عبدالله — محايل",
+      branches: 2,
+      contact: "أ. سالم الاسمري",
+      phone: "0500000001",
+      status: "تم التواصل",
+      priority: "عالية",
+      image: "",
+      notes: "إمكانية رعاية الفعاليات الموسمية والتوسع بفرع جديد.",
+      updatedAt: "2026-12-10",
+      logs: [
+        { id: "l1", channel: "اتصال هاتفي", note: "تم التعريف بالفرص الاستثمارية وتحديد موعد إرسال الملف التعريفي.", date: "2026-12-10" }
+      ]
+    },
+    {
+      id: "brand-asir-sport-hub",
+      name: "مركز فتنس عسير",
+      sector: "الرياضة واللياقة",
+      location: "حي النزهة — محايل",
+      branches: 1,
+      contact: "أ. ريم القحطاني",
+      phone: "0500000002",
+      status: "قيد التفاوض",
+      priority: "عالية",
+      image: "",
+      notes: "مناقشة شراكة مجتمعية وبطاقات عضوية خاصة بالمنسوبين.",
+      updatedAt: "2026-12-11",
+      logs: [
+        { id: "l2", channel: "اجتماع حضوري / مرئي", note: "مراجعة بنود الشراكة المبدئية وإبداء اهتمام بالتوسع.", date: "2026-12-11" }
+      ]
+    },
+    {
+      id: "brand-tihama-boutique",
+      name: "دار تهامة للأزياء",
+      sector: "التجزئة والأزياء",
+      location: "وسط محايل",
+      branches: 1,
+      contact: "أ. نوف العسيري",
+      phone: "0500000003",
+      status: "بانتظار الرد",
+      priority: "متوسطة",
+      image: "",
+      notes: "إرسال مقترح مشاركة في المعارض والمواسم المحلية.",
+      updatedAt: "2026-12-12",
+      logs: [
+        { id: "l3", channel: "واتساب / بريد إلكتروني", note: "تم إرسال العرض التفصيلي وبانتظار رد الإدارة.", date: "2026-12-12" }
+      ]
+    },
+    {
+      id: "brand-daghbagh-camp",
+      name: "منتزه دغبج الترفيهي",
+      sector: "الخدمات والترفيه",
+      location: "وادي دغبج — محايل",
+      branches: 1,
+      contact: "أ. فهد البارقي",
+      phone: "0500000004",
+      status: "معتمدة",
+      priority: "عالية",
+      image: "",
+      notes: "تنسيق مشترك للأنشطة والفعاليات الميدانية في المحافظة.",
+      updatedAt: "2026-12-13",
+      logs: [
+        { id: "l4", channel: "عرض رعاية / استقطاب", note: "اعتماد خطة التعاون المشترك والبدء بالترتيبات.", date: "2026-12-13" }
+      ]
+    }
+  ];
+
+  let brands = [];
+  let supabaseClient = null;
+  let currentUploadedImageBase64 = "";
+
+  function showToast(msg) {
+    const toast = document.getElementById("toast");
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => {
+      toast.classList.remove("show");
+    }, 3200);
+  }
+
+  function getSupabaseConfig() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(CONFIG_STORAGE_KEY) || "null");
+      if (saved && saved.url && saved.key) {
+        return saved;
+      }
+    } catch (_) {}
+    return { url: DEFAULT_SUPABASE_URL, key: DEFAULT_SUPABASE_ANON_KEY };
+  }
+
+  function saveSupabaseConfig(url, key) {
+    localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify({ url: url.trim(), key: key.trim() }));
+    initSupabaseClient();
+  }
+
+  function initSupabaseClient() {
+    const cfg = getSupabaseConfig();
+    document.getElementById("sbUrlInput").value = cfg.url;
+    document.getElementById("sbKeyInput").value = cfg.key;
+    if (window.supabase && cfg.url && cfg.key) {
+      try {
+        supabaseClient = window.supabase.createClient(cfg.url, cfg.key);
+      } catch (err) {
+        supabaseClient = null;
+      }
+    }
+  }
+
+  function setCloudStatus(isConnected, labelText) {
+    const badge = document.getElementById("cloudStatusBadge");
+    const txt = document.getElementById("cloudStatusText");
+    badge.classList.remove("connected", "disconnected");
+    badge.classList.add(isConnected ? "connected" : "disconnected");
+    txt.textContent = labelText;
+  }
+
+  function saveLocalBrands() {
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(brands));
+  }
+
+  function loadLocalBrands() {
+    try {
+      const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed;
+        }
+      }
+    } catch (_) {}
+    return JSON.parse(JSON.stringify(SEED_BRANDS));
+  }
+
+  async function syncWithCloud(showFeedback = false) {
+    if (!supabaseClient) {
+      initSupabaseClient();
+    }
+    if (!supabaseClient) {
+      setCloudStatus(false, "غير متصل بالسحابة");
+      if (showFeedback) showToast("تعذر تهيئة عميل Supabase.");
+      return;
+    }
+
+    try {
+      const { data, error } = await supabaseClient
+        .from("brands")
+        .select("id, payload, updated_at")
+        .order("updated_at", { ascending: false });
+
+      if (error) {
+        throw error;
+      }
+
+      if (Array.isArray(data) && data.length > 0) {
+        brands = data.map(row => ({
+          ...(row.payload || {}),
+          id: row.payload?.id || row.id,
+          updatedAt: row.payload?.updatedAt || (row.updated_at ? row.updated_at.slice(0, 10) : new Date().toISOString().slice(0, 10))
+        }));
+        saveLocalBrands();
+      } else {
+        await pushAllBrandsToCloud(false);
+      }
+
+      setCloudStatus(true, "متصل بالسحابة");
+      renderAll();
+      if (showFeedback) showToast("تمت المزامنة السحابية بنجاح.");
+    } catch (err) {
+      console.error("Cloud sync error:", err);
+      setCloudStatus(false, "غير متصل بالسحابة");
+      renderAll();
+      if (showFeedback) {
+        showToast("تعذر الاتصال بجدول brands في Supabase. تأكدي من وجود الجدول وسياسة الوصول.");
+      }
+    }
+  }
+
+  async function upsertBrandToCloud(brand) {
+    saveLocalBrands();
+    renderAll();
+    if (!supabaseClient) return;
+    try {
+      const { error } = await supabaseClient
+        .from("brands")
+        .upsert({
+          id: brand.id,
+          payload: brand,
+          updated_at: new Date().toISOString()
+        }, { onConflict: "id" });
+
+      if (error) throw error;
+      setCloudStatus(true, "متصل بالسحابة");
+    } catch (err) {
+      console.error("Upsert error:", err);
+      setCloudStatus(false, "غير متصل بالسحابة");
+    }
+  }
+
+  async function deleteBrandFromCloud(id) {
+    brands = brands.filter(b => b.id !== id);
+    saveLocalBrands();
+    renderAll();
+    if (!supabaseClient) return;
+    try {
+      const { error } = await supabaseClient.from("brands").delete().eq("id", id);
+      if (error) throw error;
+      setCloudStatus(true, "متصل بالسحابة");
+      showToast("تم حذف العلامة التجارية.");
+    } catch (err) {
+      console.error("Delete error:", err);
+      setCloudStatus(false, "غير متصل بالسحابة");
+    }
+  }
+
+  async function pushAllBrandsToCloud(showFeedback = true) {
+    if (!supabaseClient) return;
+    try {
+      const rows = brands.map(b => ({
+        id: b.id,
+        payload: b,
+        updated_at: new Date().toISOString()
+      }));
+      const { error } = await supabaseClient.from("brands").upsert(rows, { onConflict: "id" });
+      if (error) throw error;
+      setCloudStatus(true, "متصل بالسحابة");
+      if (showFeedback) showToast("تم رفع جميع البيانات إلى Supabase.");
+    } catch (err) {
+      console.error(err);
+      setCloudStatus(false, "غير متصل بالسحابة");
+      if (showFeedback) showToast("تعذر رفع البيانات إلى السحابة.");
+    }
+  }
+
+  function getStatusClass(status) {
+    if (status === "معتمدة") return "st-active";
+    if (status === "قيد التفاوض") return "st-negotiation";
+    if (status === "بانتظار الرد") return "st-pending";
+    return "st-new";
+  }
+
+  function renderBrandCard(b) {
+    const safeName = b.name || "علامة تجارية";
+    const initials = safeName.trim().charAt(0) || "A";
+    const mediaHtml = b.image
+      ? `<img src="${b.image}" alt="${safeName}">`
+      : `<span>${initials}</span>`;
+
+    return `
+      <div class="brand-card">
+        <div>
+          <div class="brand-top">
+            <div class="brand-img-box">${mediaHtml}</div>
+            <div style="flex:1; min-width:0;">
+              <div class="brand-name">${safeName}</div>
+              <div class="brand-sector">${b.sector || "قطاع عام"}</div>
+            </div>
+            <span class="status-badge ${getStatusClass(b.status)}">${b.status || "جديدة"}</span>
+          </div>
+          <div class="brand-meta" style="margin-top:12px;">
+            <span><strong>الموقع:</strong> ${b.location || "محايل عسير"}</span>
+            <span><strong>الفروع:</strong> ${b.branches ?? 1}</span>
+            <span><strong>المسؤول:</strong> ${b.contact || "غير محدد"}</span>
+          </div>
+          ${b.notes ? `<p style="font-size:13px; color:var(--text-muted); margin-top:10px;">${b.notes}</p>` : ""}
+        </div>
+        <div class="brand-actions">
+          <button class="btn btn-outline" onclick="openBrandModal('${b.id}')">تعديل / السجل</button>
+          <button class="btn btn-danger" onclick="deleteBrandFromCloud('${b.id}')">حذف</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderDashboard() {
+    const total = brands.length;
+    const contacted = brands.filter(b => ["تم التواصل", "قيد التفاوض", "بانتظار الرد", "معتمدة"].includes(b.status)).length;
+    const negotiation = brands.filter(b => ["قيد التفاوض", "بانتظار الرد"].includes(b.status)).length;
+    const approved = brands.filter(b => b.status === "معتمدة").length;
+
+    document.getElementById("kpiTotal").textContent = total;
+    document.getElementById("kpiContacted").textContent = contacted;
+    document.getElementById("kpiNegotiation").textContent = negotiation;
+    document.getElementById("kpiApproved").textContent = approved;
+
+    document.getElementById("countDashboard").textContent = total;
+    document.getElementById("countDirectory").textContent = total;
+
+    const recentContainer = document.getElementById("recentBrandsList");
+    recentContainer.innerHTML = brands.slice(0, 4).map(renderBrandCard).join("") || `<p style="color:var(--text-muted);">لا توجد علامات مسجلة بعد.</p>`;
+  }
+
+  function renderDirectory() {
+    const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+    const sector = document.getElementById("sectorFilter").value;
+    const status = document.getElementById("statusFilter").value;
+
+    const filtered = brands.filter(b => {
+      const matchesQuery = !q ||
+        (b.name || "").toLowerCase().includes(q) ||
+        (b.contact || "").toLowerCase().includes(q) ||
+        (b.location || "").toLowerCase().includes(q);
+      const matchesSector = sector === "all" || b.sector === sector;
+      const matchesStatus = status === "all" || b.status === status;
+      return matchesQuery && matchesSector && matchesStatus;
+    });
+
+    document.getElementById("directoryGrid").innerHTML =
+      filtered.map(renderBrandCard).join("") ||
+      `<p style="color:var(--text-muted);">لا توجد نتائج مطابقة للبحث الحالي.</p>`;
+  }
+
+  function renderExpansion() {
+    const uniqueLocs = new Set(brands.map(b => (b.location || "").trim()).filter(Boolean));
+    document.getElementById("countLocations").textContent = uniqueLocs.size;
+
+    const tbody = document.getElementById("expansionTableBody");
+    tbody.innerHTML = brands.map(b => `
+      <tr>
+        <td><strong>${b.name || "-"}</strong></td>
+        <td>${b.sector || "-"}</td>
+        <td>${b.location || "محايل"}</td>
+        <td>${b.branches ?? 1}</td>
+        <td><span class="status-badge ${getStatusClass(b.status)}">${b.status || "جديدة"}</span></td>
+      </tr>
+    `).join("");
+  }
+
+  function renderLogsSection() {
+    const select = document.getElementById("logBrandSelect");
+    select.innerHTML = brands.map(b => `<option value="${b.id}">${b.name}</option>`).join("");
+
+    const allLogs = [];
+    brands.forEach(b => {
+      (b.logs || []).forEach(log => {
+        allLogs.push({
+          brandName: b.name,
+          channel: log.channel || "تواصل",
+          note: log.note || "",
+          date: log.date || b.updatedAt || ""
+        });
+      });
+    });
+
+    document.getElementById("countLogs").textContent = allLogs.length;
+    const container = document.getElementById("allLogsContainer");
+    container.innerHTML = allLogs.length
+      ? allLogs.map(item => `
+          <div class="log-item">
+            <div class="log-item-head">
+              <span>${item.brandName} — ${item.channel}</span>
+              <span>${item.date}</span>
+            </div>
+            <div style="font-size:13.5px;">${item.note}</div>
+          </div>
+        `).join("")
+      : `<p style="color:var(--text-muted);">لا توجد سجلات تواصل مسجلة حتى الآن.</p>`;
+  }
+
+  function renderReports() {
+    const tbody = document.getElementById("reportTableBody");
+    tbody.innerHTML = brands.map(b => `
+      <tr>
+        <td><strong>${b.name || "-"}</strong></td>
+        <td>${b.sector || "-"}</td>
+        <td>${b.location || "محايل"}</td>
+        <td>${b.contact || "-"}</td>
+        <td>${b.status || "جديدة"}</td>
+        <td>${b.updatedAt || "-"}</td>
+      </tr>
+    `).join("");
+  }
+
+  function renderAll() {
+    renderDashboard();
+    renderDirectory();
+    renderExpansion();
+    renderLogsSection();
+    renderReports();
+  }
+
+  function switchView(viewName) {
+    document.querySelectorAll(".section-view").forEach(sec => sec.classList.remove("active"));
+    document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.remove("active"));
+
+    const targetSec = document.getElementById(`view-${viewName}`);
+    if (targetSec) targetSec.classList.add("active");
+
+    const targetBtn = document.querySelector(`.nav-btn[data-view="${viewName}"]`);
+    if (targetBtn) targetBtn.classList.add("active");
+
+    document.getElementById("sidebar").classList.remove("open");
+  }
+
+  function openBrandModal(brandId = null) {
+    const modal = document.getElementById("brandModal");
+    const form = document.getElementById("brandForm");
+    const logsSec = document.getElementById("brandLogsSection");
+    const previewImg = document.getElementById("brandImagePreview");
+
+    form.reset();
+    currentUploadedImageBase64 = "";
+    previewImg.style.display = "none";
+    previewImg.src = "";
+
+    if (brandId) {
+      const brand = brands.find(b => b.id === brandId);
+      if (!brand) return;
+      document.getElementById("brandModalTitle").textContent = `تعديل: ${brand.name}`;
+      document.getElementById("editBrandId").value = brand.id;
+      document.getElementById("brandName").value = brand.name || "";
+      document.getElementById("brandSector").value = brand.sector || "القهوة والمأكولات";
+      document.getElementById("brandLocation").value = brand.location || "";
+      document.getElementById("brandBranches").value = brand.branches ?? 1;
+      document.getElementById("brandContact").value = brand.contact || "";
+      document.getElementById("brandPhone").value = brand.phone || "";
+      document.getElementById("brandStatus").value = brand.status || "جديدة";
+      document.getElementById("brandPriority").value = brand.priority || "متوسطة";
+      document.getElementById("brandNotes").value = brand.notes || "";
+      currentUploadedImageBase64 = brand.image || "";
+
+      if (brand.image) {
+        previewImg.src = brand.image;
+        previewImg.style.display = "block";
+      }
+
+      logsSec.style.display = "block";
+      const logsList = brand.logs || [];
+      document.getElementById("modalBrandLogs").innerHTML = logsList.length
+        ? logsList.map(l => `
+            <div class="log-item">
+              <div class="log-item-head"><span>${l.channel}</span><span>${l.date}</span></div>
+              <div style="font-size:13px;">${l.note}</div>
+            </div>
+          `).join("")
+        : `<p style="font-size:13px; color:var(--text-muted);">لا توجد سجلات تواصل لهذه العلامة بعد.</p>`;
+    } else {
+      document.getElementById("brandModalTitle").textContent = "إضافة علامة تجارية";
+      document.getElementById("editBrandId").value = "";
+      logsSec.style.display = "none";
+    }
+
+    modal.classList.add("open");
+  }
+
+  function closeBrandModal() {
+    document.getElementById("brandModal").classList.remove("open");
+  }
+
+  // Event Listeners
+  document.getElementById("unlockForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const val = document.getElementById("passcodeInput").value.trim();
+    const errEl = document.getElementById("lockError");
+    if (val === ACCESS_PASSCODE) {
+      errEl.style.display = "none";
+      sessionStorage.setItem(SESSION_KEY, "1");
+      document.getElementById("lockScreen").style.display = "none";
+      document.getElementById("appShell").style.display = "block";
+      brands = loadLocalBrands();
+      initSupabaseClient();
+      renderAll();
+      await syncWithCloud(false);
+    } else {
+      errEl.style.display = "block";
+    }
+  });
+
+  document.getElementById("lockAppBtn").addEventListener("click", () => {
+    sessionStorage.removeItem(SESSION_KEY);
+    document.getElementById("passcodeInput").value = "";
+    document.getElementById("appShell").style.display = "none";
+    document.getElementById("lockScreen").style.display = "flex";
+  });
+
+  document.getElementById("menuToggleBtn").addEventListener("click", () => {
+    document.getElementById("sidebar").classList.toggle("open");
+  });
+
+  document.querySelectorAll(".nav-btn[data-view]").forEach(btn => {
+    btn.addEventListener("click", () => switchView(btn.dataset.view));
+  });
+
+  document.getElementById("openAddModalBtn").addEventListener("click", () => openBrandModal());
+  document.getElementById("closeBrandModalBtn").addEventListener("click", closeBrandModal);
+  document.getElementById("cancelBrandModalBtn").addEventListener("click", closeBrandModal);
+
+  document.getElementById("brandImageFile").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      currentUploadedImageBase64 = reader.result;
+      const prev = document.getElementById("brandImagePreview");
+      prev.src = currentUploadedImageBase64;
+      prev.style.display = "block";
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById("brandForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const existingId = document.getElementById("editBrandId").value;
+    const nowDate = new Date().toISOString().slice(0, 10);
+
+    const payload = {
+      id: existingId || ("brand-" + Date.now()),
+      name: document.getElementById("brandName").value.trim(),
+      sector: document.getElementById("brandSector").value,
+      location: document.getElementById("brandLocation").value.trim() || "محايل",
+      branches: Number(document.getElementById("brandBranches").value || 1),
+      contact: document.getElementById("brandContact").value.trim(),
+      phone: document.getElementById("brandPhone").value.trim(),
+      status: document.getElementById("brandStatus").value,
+      priority: document.getElementById("brandPriority").value,
+      image: currentUploadedImageBase64,
+      notes: document.getElementById("brandNotes").value.trim(),
+      updatedAt: nowDate,
+      logs: existingId ? (brands.find(b => b.id === existingId)?.logs || []) : []
+    };
+
+    if (existingId) {
+      const idx = brands.findIndex(b => b.id === existingId);
+      if (idx > -1) brands[idx] = payload;
+    } else {
+      brands.unshift(payload);
+    }
+
+    closeBrandModal();
+    await upsertBrandToCloud(payload);
+    showToast("تم حفظ بيانات العلامة التجارية.");
+  });
+
+  document.getElementById("quickLogForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const bId = document.getElementById("logBrandSelect").value;
+    const channel = document.getElementById("logChannel").value;
+    const note = document.getElementById("logNoteText").value.trim();
+    const target = brands.find(b => b.id === bId);
+    if (!target || !note) return;
+
+    target.logs = target.logs || [];
+    target.logs.unshift({
+      id: "log-" + Date.now(),
+      channel,
+      note,
+      date: new Date().toISOString().slice(0, 10)
+    });
+    target.updatedAt = new Date().toISOString().slice(0, 10);
+    if (target.status === "جديدة") target.status = "تم التواصل";
+
+    document.getElementById("logNoteText").value = "";
+    await upsertBrandToCloud(target);
+    showToast("تم تسجيل التواصل ومزامنته.");
+  });
+
+  document.getElementById("syncNowBtn").addEventListener("click", () => syncWithCloud(true));
+
+  document.getElementById("searchInput").addEventListener("input", renderDirectory);
+  document.getElementById("sectorFilter").addEventListener("change", renderDirectory);
+  document.getElementById("statusFilter").addEventListener("change", renderDirectory);
+
+  document.getElementById("supabaseSettingsForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const url = document.getElementById("sbUrlInput").value;
+    const key = document.getElementById("sbKeyInput").value;
+    saveSupabaseConfig(url, key);
+    await syncWithCloud(true);
+  });
+
+  document.getElementById("pushAllToCloudBtn").addEventListener("click", () => pushAllBrandsToCloud(true));
+
+  document.getElementById("exportJsonBtn").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(brands, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "aisha-business-hub-backup.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById("importJsonFile").addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const imported = JSON.parse(reader.result);
+        if (Array.isArray(imported)) {
+          brands = imported;
+          saveLocalBrands();
+          renderAll();
+          await pushAllBrandsToCloud(true);
+        }
+      } catch (_) {
+        showToast("ملف JSON غير صالح.");
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById("exportCsvBtn").addEventListener("click", () => {
+    const headers = ["الاسم", "القطاع", "الموقع", "الفروع", "المسؤول", "الجوال", "الحالة", "الأولوية", "آخر تحديث"];
+    const rows = brands.map(b => [
+      b.name || "",
+      b.sector || "",
+      b.location || "",
+      b.branches ?? 1,
+      b.contact || "",
+      b.phone || "",
+      b.status || "",
+      b.priority || "",
+      b.updatedAt || ""
+    ]);
+    const csvContent = "\uFEFF" + [headers, ...rows]
+      .map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(","))
+      .join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "aisha-business-hub-report.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // Auto-unlock if already unlocked in session
+  if (sessionStorage.getItem(SESSION_KEY) === "1") {
+    document.getElementById("lockScreen").style.display = "none";
+    document.getElementById("appShell").style.display = "block";
+    brands = loadLocalBrands();
+    initSupabaseClient();
+    renderAll();
+    syncWithCloud(false);
+  }
+</script>
+</body>
+</html>
